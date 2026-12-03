@@ -1,119 +1,31 @@
-# 🎙️ VisionSpeak
+# VisionSpeak
 
-**Real-time object detection with natural-language audio feedback.**
+**An AI-powered interactive learning companion for children.**
 
-VisionSpeak uses YOLOv8 to detect objects in a live webcam feed and announces what it sees aloud — e.g. *"I can see 2 people, a laptop, and a cup."*
+VisionSpeak encourages children aged 5–15 to explore the world around them using computer vision, voice interaction, and AI-powered educational explanations.
 
----
+Instead of passively consuming content, children can point their camera at objects, ask questions, discover interesting facts, and participate in interactive learning activities.
 
-## Project Structure
+## Core Modules
 
-```
-visionspeak/
-├── app/
-│   ├── __init__.py
-│   ├── main.py            # Orchestration loop
-│   ├── config.py          # All tuneable settings
-│   ├── vision/
-│   │   ├── detector.py    # YOLOv8 inference & annotation
-│   │   └── camera.py      # Webcam capture via OpenCV
-│   ├── audio/
-│   │   ├── speaker.py     # Text-to-speech (pyttsx3 / gTTS)
-│   │   └── formatter.py   # Detections → natural sentences
-│   └── utils/
-│       ├── logger.py      # Coloured console + rotating file log
-│       └── helpers.py     # Dir setup, model download, FPS counter
-├── models/
-│   └── yolov8n.pt         # YOLOv8 nano weights (auto-downloaded)
-├── requirements.txt
-├── README.md
-└── run.py                 # Entry point
-```
+- **Vision System:** Camera input, object detection, tracking, recognition, and scene understanding.
+- **Voice System:** Speech-to-text, text-to-speech, and voice commands.
+- **AI Intelligence:** Conversational assistance, object knowledge, age-appropriate explanations, and safety filtering.
+- **Learning & Play:** Quizzes, challenges, stories, discovery journals, and rewards.
+- **Application:** Application entry point, controller, configuration, and settings.
 
----
+## Technology Stack
 
-## Quick Start
+- Python
+- OpenCV
+- Computer Vision and Object Detection
+- Speech Recognition and Text-to-Speech
+- AI and Natural Language Processing
 
-### 1. Clone / set up
+## Development Approach
 
-```bash
-git clone <repo-url>
-cd visionspeak
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-```
+VisionSpeak is being developed incrementally. Each feature will be implemented, tested, and reviewed before moving to the next stage.
 
-### 2. Install dependencies
+## Project Status
 
-```bash
-pip install -r requirements.txt
-```
-
-> **macOS / Linux TTS note:**  
-> `pyttsx3` requires `espeak` on Linux:  
-> ```bash
-> sudo apt-get install espeak
-> ```
-
-### 3. (Optional) Download the model manually
-
-The model is auto-downloaded on first run. To pre-download:
-
-```bash
-python - <<'EOF'
-from ultralytics import YOLO
-YOLO("yolov8n.pt")
-EOF
-# then copy the cached file into models/
-cp ~/.cache/ultralytics/yolov8n.pt models/
-```
-
-### 4. Run
-
-```bash
-python run.py
-```
-
-Press **q** in the video window (or **Ctrl+C** in the terminal) to quit.
-
----
-
-## Configuration
-
-All settings live in `app/config.py`. Key options:
-
-| Setting | Default | Description |
-|---|---|---|
-| `CAMERA_INDEX` | `0` | Webcam device index |
-| `MODEL_CONFIDENCE` | `0.50` | Minimum detection confidence |
-| `ANNOUNCEMENT_INTERVAL` | `3.0` s | How often to speak detections |
-| `TTS_ENGINE` | `"pyttsx3"` | `"pyttsx3"` (offline) or `"gtts"` (online) |
-| `ANNOUNCE_CLASSES` | `[]` (all) | Limit to specific COCO classes |
-| `SHOW_VIDEO_WINDOW` | `True` | Display live annotated video |
-
----
-
-## Switching to gTTS (Google TTS)
-
-1. Install extras:
-   ```bash
-   pip install gtts pygame
-   ```
-2. In `config.py` set:
-   ```python
-   TTS_ENGINE = "gtts"
-   ```
-
----
-
-## Requirements
-
-- Python 3.8+
-- Webcam / USB camera
-- Internet connection (only for model auto-download or gTTS)
-
----
-
-## License
-
-MIT
+<text>🚧 Initial project setup in progress.</text>
