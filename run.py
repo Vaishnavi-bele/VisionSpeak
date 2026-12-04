@@ -1,7 +1,8 @@
-def main():
-    print("Welcome to VisionSpeak!")
-    print("Your AI learning companion is starting...")
+from application.app_controller import AppController
 
+def main():
+    app = AppController()
+    app.start()
 
 if __name__ == "__main__":
     main()
