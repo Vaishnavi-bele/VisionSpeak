@@ -31,3 +31,8 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+
+# YOLO model and test artifacts
+*.pt
+bus.jpg
+runs/
