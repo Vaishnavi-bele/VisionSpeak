@@ -428,3 +428,45 @@ print("Missed frames:", [
 # ==========================================
 
 print("\nALL TESTS COMPLETED.")
+
+
+def test_prediction_only():
+
+    tracker = SortTracker(
+        max_age=5,
+        min_hits=1,
+        iou_threshold=0.3
+    )
+
+    detection = {
+        "class_id": 39,
+        "class_name": "bottle",
+        "confidence": 0.95,
+        "box": [100, 100, 200, 200]
+    }
+
+    # Frame 1: Create a track
+    tracks = tracker.update([detection])
+
+    assert len(tracks) == 1
+
+    original_id = tracks[0].track_id
+
+    # Frame 2: Predict without YOLO
+    tracks = tracker.predict_only()
+
+    assert len(tracks) == 1
+    assert tracks[0].track_id == original_id
+    assert tracks[0].time_since_update == 1
+
+    # Frame 3: Predict without YOLO again
+    tracks = tracker.predict_only()
+
+    assert len(tracks) == 1
+    assert tracks[0].time_since_update == 2
+
+    print("Prediction-only test passed.")
+
+
+if __name__ == "__main__":
+    test_prediction_only()

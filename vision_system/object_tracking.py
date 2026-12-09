@@ -264,6 +264,7 @@ class SortTracker:
     # STEP 7.1: PREDICT EXISTING TRACKS
     # --------------------------------------
 
+    
     def predict_tracks(self):
 
         predicted_boxes = []
@@ -273,18 +274,38 @@ class SortTracker:
             predicted_state = track.predict()
 
             try:
-
                 predicted_box = convert_state_to_bbox(
                     predicted_state
                 )
 
             except ValueError:
-
                 predicted_box = track.box
+
+            # Store the predicted position
+            track.box = predicted_box
 
             predicted_boxes.append(predicted_box)
 
         return predicted_boxes
+
+
+    def predict_only(self):
+
+        # 1. Predict existing object positions
+        self.predict_tracks()
+
+        # 2. Remove expired tracks
+        self.remove_old_tracks()
+
+        # 3. Return confirmed tracks, including predicted positions
+        active_tracks = [
+            track
+            for track in self.tracks
+            if track.hit_streak >= self.min_hits
+            and track.time_since_update <= self.max_age
+        ]
+
+        return active_tracks
 
     # --------------------------------------
     # STEP 7.2: BUILD IOU MATRIX
