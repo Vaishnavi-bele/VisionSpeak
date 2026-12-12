@@ -1,0 +1,13 @@
+
+# Core computer vision
+numpy>=2.0
+opencv-python>=4.10
+
+# Object detection
+ultralytics>=8.4
+
+# Object tracking
+scipy>=1.14
+
+# Utilities
+Pillow>=10.0
