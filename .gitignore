@@ -1,38 +1,49 @@
 # Python cache
 __pycache__/
 *.py[cod]
+*.pyd
 
 # Virtual environments
 .venv/
 venv/
+env/
 
-# Environment variables and secrets
+# IDE
+.vscode/
+.idea/
+
+# Environment secrets
 .env
 .env.*
 !.env.example
 
-# IDE settings
-.vscode/
-.idea/
+# Model weights and generated models
+*.pt
+*.pth
+*.onnx
+*.engine
+*.joblib
+*.pkl
 
-# Logs
-*.log
+# Generated outputs
+runs/
+outputs/
 logs/
+*.log
+*.tmp
 
-# Testing and coverage
-.pytest_cache/
-.coverage
-htmlcov/
+# Experimental ReID work (deferred)
+experiments/appearance_reid/
 
-# Operating system files
+# Dataset files (keep local; document download instructions)
+datasets/*
+!datasets/.gitkeep
+
+# Model directory (keep local model artifacts)
+models/*
+!models/.gitkeep
+
+# Python and OS
 .DS_Store
 Thumbs.db
-
-# Temporary files
-*.tmp
-*.bak
-
-# YOLO model and test artifacts
-*.pt
-bus.jpg
-runs/
+desktop.ini

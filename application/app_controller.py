@@ -1,16 +1,16 @@
-
 import cv2
 import time
 import msvcrt
+import torch
 
 from vision_system.camera import Camera
 from vision_system.object_detection import ObjectDetector
 from vision_system.object_tracking import SortTracker
+from vision_system.scene_interpreter import SceneInterpreter
 
 from voice_system.audio_manager import AudioManager
 from ai_intelligence.ai_assistant import AIAssistant
 from learning_play.quiz import Quiz
-
 
 class AppController:
 
@@ -18,32 +18,17 @@ class AppController:
 
         self.status = "STOPPED"
 
-        self.camera = Camera()
-
-        self.detector = ObjectDetector(
-            model_path="yolov8n.pt",
-            confidence=0.35,
-            device="cpu",
-            imgsz=320
-        )
-
-        self.tracker = SortTracker(
-            max_age=5,
-            min_hits=2,
-            iou_threshold=0.3
-        )
-
-        self.audio = AudioManager()
-        self.ai = AIAssistant()
-        self.learning = Quiz()
-
         self.started_modules = []
 
-    # -----------------------------------------
-    # START APPLICATION
-    # -----------------------------------------
+        self.frame_count = 0
+        self.fps = 0.0
 
-    def start(self):
+        self.last_description = ""
+
+        self.device = (
+            "0" if torch.cuda.is_available()
+            else "cpu"
+        )
 
         print("\n================================")
         print("       VISION SPEAK AI")
@@ -51,21 +36,161 @@ class AppController:
 
         print("\nInitializing VisionSpeak...")
 
+        if self.device == "0":
+
+            print("\n[GPU] CUDA is available")
+            print(
+                f"[GPU] Device: "
+                f"{torch.cuda.get_device_name(0)}"
+            )
+            print(
+                f"[GPU] CUDA version: "
+                f"{torch.version.cuda}"
+            )
+
+        else:
+
+            print("\n[CPU] CUDA unavailable")
+            print("[CPU] Using CPU inference")
+
+        # -----------------------------------------
+        # CAMERA
+        # -----------------------------------------
+
+        print("\n[STARTUP] Preparing camera...")
+
+        self.camera = Camera()
+
+        # -----------------------------------------
+        # YOLO DETECTOR
+        # -----------------------------------------
+
+        print("[STARTUP] Loading YOLO detector...")
+
+        detector_start = time.perf_counter()
+
+        self.detector = ObjectDetector(
+            model_path="yolov8n.pt",
+            confidence=0.35,
+            device=self.device,
+            imgsz=320
+        )
+
+        print(
+            f"[STARTUP] YOLO ready in "
+            f"{time.perf_counter() - detector_start:.2f}s"
+        )
+
+        # -----------------------------------------
+        # SORT TRACKER
+        # -----------------------------------------
+
+        self.tracker = SortTracker(
+            max_age=5,
+            min_hits=2,
+            iou_threshold=0.3
+        )
+
+        # -----------------------------------------
+        # OTHER MODULES
+        # -----------------------------------------
+
+        self.audio = AudioManager()
+
+        self.ai = AIAssistant()
+
+        self.learning = Quiz()
+
+        # -----------------------------------------
+        # SCENE INTERPRETER
+        # -----------------------------------------
+
+        self.scene_interpreter = SceneInterpreter()
+
+        print("\n[STARTUP] All components prepared.")
+
+    # =============================================
+    # START APPLICATION
+    # =============================================
+
+    def start(self):
+
+        startup_start = time.perf_counter()
+
+        print("\nInitializing application modules...")
+
         try:
+
+            # -------------------------------------
+            # START CAMERA FIRST
+            # -------------------------------------
+
+            camera_start = time.perf_counter()
 
             self.camera.start()
             self.started_modules.append(self.camera)
 
+            print(
+                f"[STARTUP] Camera started in "
+                f"{time.perf_counter() - camera_start:.2f}s"
+            )
+
+            # -------------------------------------
+            # START AUDIO
+            # -------------------------------------
+
+            audio_start = time.perf_counter()
+
             self.audio.start()
             self.started_modules.append(self.audio)
+
+            print(
+                f"[STARTUP] Audio started in "
+                f"{time.perf_counter() - audio_start:.2f}s"
+            )
+
+            # -------------------------------------
+            # START AI ASSISTANT
+            # -------------------------------------
+
+            ai_start = time.perf_counter()
 
             self.ai.start()
             self.started_modules.append(self.ai)
 
+            print(
+                f"[STARTUP] AI Assistant started in "
+                f"{time.perf_counter() - ai_start:.2f}s"
+            )
+
+            # -------------------------------------
+            # START LEARNING MODULE
+            # -------------------------------------
+
+            learning_start = time.perf_counter()
+
             self.learning.start()
             self.started_modules.append(self.learning)
 
+            print(
+                f"[STARTUP] Learning started in "
+                f"{time.perf_counter() - learning_start:.2f}s"
+            )
+
             self.status = "RUNNING"
+
+            print("\nVisionSpeak is running!")
+
+            print("--------------------------------")
+            print("Q       : Exit application")
+            print("ESC     : Exit application")
+            print("CTRL+C  : Exit application")
+            print("--------------------------------")
+
+            print(
+                f"[STARTUP] Total startup time: "
+                f"{time.perf_counter() - startup_start:.2f}s"
+            )
 
             self.run_vision_loop()
 
@@ -81,20 +206,13 @@ class AppController:
 
             self.stop()
 
-    # -----------------------------------------
+    # =============================================
     # MAIN VISION LOOP
-    # -----------------------------------------
+    # =============================================
 
     def run_vision_loop(self):
 
         window_name = "VisionSpeak - AI Vision System"
-
-        print("\nVisionSpeak is running!")
-        print("--------------------------------")
-        print("Q       : Exit application")
-        print("ESC     : Exit application")
-        print("CTRL+C  : Exit application")
-        print("--------------------------------")
 
         cv2.namedWindow(
             window_name,
@@ -105,18 +223,73 @@ class AppController:
 
             while self.status == "RUNNING":
 
-                start_time = time.perf_counter()
+                frame_start = time.perf_counter()
 
-                # 1. Capture camera frame
+                # ---------------------------------
+                # 1. CAPTURE FRAME
+                # ---------------------------------
+
                 frame = self.camera.read_frame()
 
-                # 2. Detect objects using YOLO
+                if frame is None:
+                    continue
+
+                # ---------------------------------
+                # 2. OBJECT DETECTION
+                # ---------------------------------
+
                 detections = self.detector.detect(frame)
 
-                # 3. Track detected objects using SORT
+                # ---------------------------------
+                # 3. OBJECT TRACKING
+                # ---------------------------------
+
                 tracks = self.tracker.update(detections)
 
-                # 4. Draw tracking information
+                # ---------------------------------
+                # 4. SCENE INTERPRETATION
+                # ---------------------------------
+
+                scene = self.scene_interpreter.interpret(
+                    tracks,
+                    frame.shape
+                )
+
+                description = scene["description"]
+
+                if description != self.last_description:
+
+                    print("\nScene Understanding:")
+                    print(description)
+
+                    self.last_description = description
+
+                # ---------------------------------
+                # 5. AI OBJECT EXPLANATIONS
+                # ---------------------------------
+
+                new_explanations = (
+                    self.ai.explain_new_objects(scene)
+                )
+
+                for item in new_explanations:
+
+                    print("\n" + "=" * 45)
+                    print("VISION SPEAK - NEW OBJECT")
+                    print("=" * 45)
+
+                    print(f"Object: {item['class_name']}")
+
+                    print(
+                        f"Explanation: {item['response']}"
+                    )
+
+                    print("=" * 45)
+
+                # ---------------------------------
+                # 6. DRAW TRACKING BOXES
+                # ---------------------------------
+
                 for track in tracks:
 
                     x1, y1, x2, y2 = map(
@@ -147,21 +320,25 @@ class AppController:
                         2
                     )
 
-                # 5. Calculate FPS
+                # ---------------------------------
+                # 7. FPS
+                # ---------------------------------
+
                 elapsed = (
-                    time.perf_counter() - start_time
+                    time.perf_counter() - frame_start
                 )
 
-                fps = (
-                    1 / elapsed
+                self.fps = (
+                    1.0 / elapsed
                     if elapsed > 0
-                    else 0
+                    else 0.0
                 )
 
-                # 6. Display FPS
+                self.frame_count += 1
+
                 cv2.putText(
                     frame,
-                    f"FPS: {fps:.2f}",
+                    f"FPS: {self.fps:.2f}",
                     (20, 30),
                     cv2.FONT_HERSHEY_SIMPLEX,
                     0.7,
@@ -169,7 +346,10 @@ class AppController:
                     2
                 )
 
-                # 7. Display object count
+                # ---------------------------------
+                # 8. OBJECT COUNT
+                # ---------------------------------
+
                 cv2.putText(
                     frame,
                     f"Objects: {len(tracks)}",
@@ -180,14 +360,62 @@ class AppController:
                     2
                 )
 
-                # 8. Display camera frame
+                # ---------------------------------
+                # 9. COMPUTE DEVICE
+                # ---------------------------------
+
+                device_label = (
+                    "GPU: MX130"
+                    if self.device == "0"
+                    else "CPU Mode"
+                )
+
+                cv2.putText(
+                    frame,
+                    device_label,
+                    (20, 90),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.6,
+                    (255, 255, 0),
+                    2
+                )
+
+                # ---------------------------------
+                # 10. SCENE DESCRIPTION
+                # ---------------------------------
+
+                display_text = description
+
+                if len(display_text) > 65:
+
+                    display_text = (
+                        display_text[:62] + "..."
+                    )
+
+                cv2.putText(
+                    frame,
+                    display_text,
+                    (20, frame.shape[0] - 25),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.5,
+                    (255, 255, 0),
+                    2
+                )
+
+                # ---------------------------------
+                # 11. DISPLAY FRAME
+                # ---------------------------------
+
                 cv2.imshow(
                     window_name,
                     frame
                 )
 
-                # 9. Check OpenCV keyboard input
-                key = cv2.waitKeyEx(10)
+                # ---------------------------------
+                # 12. OPENCV KEYBOARD INPUT
+                # ---------------------------------
+
+                key = cv2.waitKeyEx(1)
 
                 if key != -1:
 
@@ -199,13 +427,13 @@ class AppController:
                         27
                     ):
 
-                        print(
-                            "\nExit command received."
-                        )
-
+                        print("\nExit command received.")
                         break
 
-                # 10. Check Windows terminal keyboard input
+                # ---------------------------------
+                # 13. TERMINAL KEYBOARD INPUT
+                # ---------------------------------
+
                 if msvcrt.kbhit():
 
                     terminal_key = msvcrt.getwch()
@@ -218,27 +446,25 @@ class AppController:
 
                         break
 
-                # 11. Check if OpenCV window was closed
-                if (
-                    cv2.getWindowProperty(
-                        window_name,
-                        cv2.WND_PROP_VISIBLE
-                    ) < 1
-                ):
+                # ---------------------------------
+                # 14. WINDOW CLOSURE
+                # ---------------------------------
 
-                    print(
-                        "\nCamera window closed."
-                    )
+                if cv2.getWindowProperty(
+                    window_name,
+                    cv2.WND_PROP_VISIBLE
+                ) < 1:
 
+                    print("\nCamera window closed.")
                     break
 
         finally:
 
             cv2.destroyAllWindows()
 
-    # -----------------------------------------
+    # =============================================
     # STOP APPLICATION
-    # -----------------------------------------
+    # =============================================
 
     def stop(self):
 
@@ -259,15 +485,13 @@ class AppController:
 
         print("\nVisionSpeak has stopped.")
 
-    # -----------------------------------------
+    # =============================================
     # CLEANUP MODULES
-    # -----------------------------------------
+    # =============================================
 
     def cleanup(self):
 
-        for module in reversed(
-            self.started_modules
-        ):
+        for module in reversed(self.started_modules):
 
             try:
 
