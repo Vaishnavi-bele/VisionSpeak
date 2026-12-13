@@ -1,59 +1,73 @@
-import sys
-from pathlib import Path
+import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT_ROOT))
+from ai_intelligence.explanation_service import ExplanationService
 
-from ai_intelligence.explaination_service import ExplanationService
+@pytest.fixture
+def service():
+    return ExplanationService()
 
 
-def main():
-
-    service = ExplanationService()
-
-    # TEST 1: Known object
-    print("\nTEST 1: Known object")
-
+def test_explain_known_object(service):
     result = service.explain("bottle")
-
-    print(result["message"])
 
     assert result["success"] is True
     assert result["source"] == "local_knowledge"
+    assert result["name"] == "Bottle"
+    assert result["category"] != "Unknown"
+    assert result["description"]
+    assert result["purpose"]
+    assert result["fun_fact"]
 
-    # TEST 2: Another known object
-    print("\nTEST 2: Keyboard")
 
+def test_explain_another_known_object(service):
     result = service.explain("keyboard")
 
-    print(result["message"])
-
     assert result["success"] is True
+    assert result["source"] == "local_knowledge"
+    assert result["name"] == "Keyboard"
 
-    # TEST 3: Unknown object without image
-    print("\nTEST 3: Unknown object")
 
+def test_unknown_object_without_image(service):
     result = service.explain("spaceship")
 
-    print(result["message"])
-
     assert result["success"] is False
+    assert result["source"] == "unknown"
+    assert result["category"] == "Unknown"
     assert result["requires_vision"] is True
+    assert result["message"]
 
-    # TEST 4: Unknown object with image placeholder
-    print("\nTEST 4: Vision fallback preparation")
 
+def test_unknown_object_with_image_placeholder(service):
     result = service.explain(
         "unknown_object",
         image=object()
     )
 
-    print(result["message"])
-
+    assert result["success"] is False
     assert result["source"] == "vision_fallback_pending"
+    assert result["requires_vision"] is True
+    assert result["description"]
 
-    print("\nAll Explanation Service Tests Passed!")
+
+def test_known_object_does_not_require_vision(service):
+    result = service.explain(
+        "bottle",
+        image=object()
+    )
+
+    assert result["success"] is True
+    assert result["source"] == "local_knowledge"
 
 
-if __name__ == "__main__":
-    main()
+def test_unknown_object_has_empty_purpose_and_fun_fact(service):
+    result = service.explain("spaceship")
+
+    assert result["purpose"] == ""
+    assert result["fun_fact"] == ""
+
+
+def test_object_name_normalization(service):
+    result = service.explain("  CELL_PHONE  ")
+
+    assert result["success"] is True
+    assert result["name"] == "Cell Phone"

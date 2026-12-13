@@ -1,8 +1,6 @@
-
 from vision_system.object_tracking import SortTracker
 
-
-def detection(x1, y1, x2, y2):
+def make_detection(x1, y1, x2, y2):
     return {
         "box": [x1, y1, x2, y2],
         "class_id": 16,
@@ -10,33 +8,44 @@ def detection(x1, y1, x2, y2):
         "confidence": 0.95
     }
 
+def test_tracker_recovers_after_temporary_occlusion():
 
-tracker = SortTracker(max_age=5, min_hits=1, iou_threshold=0.3)
+    tracker = SortTracker(
+        max_age=5,
+        min_hits=1,
+        iou_threshold=0.3
+    )
 
-frames = [
-    [detection(100, 100, 200, 200)],
-    [detection(110, 100, 210, 200)],
-    [],  # Object disappears
-    [],  # Still missing
-    [detection(140, 100, 240, 200)],  # Object returns
-]
+    # Frame 1: Dog appears.
+    tracks = tracker.update([
+        make_detection(100, 100, 200, 200)
+    ])
 
-original_id = None
+    assert len(tracks) == 1
+    original_id = tracks[0].track_id
 
-for frame_number, detections in enumerate(frames, start=1):
-    tracks = tracker.update(detections)
+    # Frame 2: Dog moves.
+    tracks = tracker.update([
+        make_detection(110, 100, 210, 200)
+    ])
 
-    ids = [track.track_id for track in tracks]
+    assert tracks[0].track_id == original_id
 
-    print(f"Frame {frame_number}: IDs = {ids}")
+    # Frames 3 and 4: Dog temporarily disappears.
+    tracker.update([])
+    tracker.update([])
 
-    if frame_number == 2:
-        original_id = ids[0]
+    assert any(
+        track.track_id == original_id
+        for track in tracker.tracks
+    )
 
-    if frame_number == 5:
-        assert original_id in ids, (
-            f"Object received a new ID! Original: {original_id}, "
-            f"Current: {ids}"
-        )
+    # Frame 5: Dog returns.
+    tracks = tracker.update([
+        make_detection(140, 100, 240, 200)
+    ])
 
-print("\nPASS: Object retained its ID after temporary disappearance.")
+    assert len(tracks) == 1
+    assert tracks[0].track_id == original_id
+
+    print("\nPASS: Original tracking ID recovered after occlusion.")

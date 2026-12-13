@@ -146,7 +146,7 @@ class AIAssistant:
                     "name": object_name,
                     "position": position,
                     "category": "Unknown",
-                    "description": information["message"],
+                    "description": information["description"],
                     "purpose": "",
                     "fun_fact": ""
                 }

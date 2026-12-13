@@ -1,32 +1,29 @@
 import cv2
 from vision_system.camera import Camera
 
-camera = Camera()
+def main():
+    camera = Camera()
 
-try:
+    try:
+        camera.start()
 
-    camera.start()
+        print("\nCamera feed test started.")
+        print("Press Q to exit.")
 
-    print("\nCamera feed test started.")
-    print("Press Q to exit.")
+        while True:
+            frame = camera.read_frame()
 
-    while True:
+            cv2.imshow("VisionSpeak Camera Test", frame)
 
-        frame = camera.read_frame()
+            if cv2.waitKey(1) & 0xFF == ord("q"):
+                break
 
-        cv2.imshow(
-            "VisionSpeak Camera Test",
-            frame
-        )
+    finally:
+        camera.stop()
+        cv2.destroyAllWindows()
 
-        key = cv2.waitKey(1) & 0xFF
+    print("Camera test completed.")
 
-        if key == ord("q"):
-            break
 
-finally:
-
-    camera.stop()
-    cv2.destroyAllWindows()
-
-print("Camera test completed.")
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,4 @@
-# VisionSpeak
+# VisionSpeak 👁️
 
 ### An AI-powered interactive learning companion for children
 
@@ -12,7 +12,7 @@ The system detects objects, tracks them across frames, interprets their position
 - Real-time webcam capture
 - YOLOv8 object detection
 - GPU and CPU inference support
-- SORT multi-object tracking
+- SORT-based multi-object tracking
 - Scene understanding and spatial positioning
 - Short-term object memory
 - Local educational knowledge base
@@ -25,6 +25,30 @@ The system detects objects, tracks them across frames, interprets their position
 - Interactive quizzes
 - Vision-language model integration
 - Improved object identity tracking
+
+## How It Works
+
+```text
+Webcam Input
+     |
+     v
+YOLOv8 Object Detection
+     |
+     v
+SORT Object Tracking
+     |
+     v
+Scene Interpretation
+     |
+     v
+Object Event Detection
+     |
+     v
+Knowledge Base
+     |
+     v
+Educational Explanations
+```
 
 ## Technology Stack
 
@@ -74,8 +98,7 @@ Windows:
 .venv\Scripts\activate
 ```
 
-Install PyTorch and Torchvision using the official
-PyTorch installation selector.
+Install PyTorch and Torchvision using the official [PyTorch installation selector](https://pytorch.org/get-started/locally/).
 
 Install the remaining dependencies:
 
@@ -83,16 +106,17 @@ Install the remaining dependencies:
 pip install -r requirements.txt
 ```
 
-Download the YOLOv8n weights and place `yolov8n.pt`
-in the project root.
-
 ## Run
 
 ```bash
 python run.py
 ```
 
+The application uses your webcam. Press `Q` or `ESC` to exit.
+
 ## Run Tests
+
+Execute the tests from the project root:
 
 ```bash
 python tests/test_camera.py
@@ -101,18 +125,18 @@ python tests/test_knowledge_base.py
 python tests/test_scene_stability.py
 ```
 
-## Hardware
+## Hardware Requirements
 
-GPU acceleration is supported with a compatible
-NVIDIA GPU, driver and PyTorch CUDA installation.
-CPU inference is also supported.
+- Python 3.10 or newer
+- Webcam
+- Compatible NVIDIA GPU for CUDA acceleration (optional)
+- CPU inference is also supported
 
 ## Project Status
 
 VisionSpeak is actively under development.
-The computer vision and educational explanation
-pipeline is implemented. Voice and interactive
-learning capabilities are planned.
+
+The computer vision and educational explanation pipeline is implemented. Voice interaction, interactive learning capabilities, and advanced object identity tracking are planned.
 
 ## License
 

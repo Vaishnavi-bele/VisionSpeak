@@ -1,8 +1,6 @@
-
 from vision_system.object_tracking import SortTracker
 
-
-def detection(box):
+def make_detection(box):
     return {
         "box": box,
         "class_id": 39,
@@ -10,30 +8,42 @@ def detection(box):
         "confidence": 0.95
     }
 
+def test_tracker_behavior_with_duplicate_detections():
 
-tracker = SortTracker(max_age=5, min_hits=1, iou_threshold=0.3)
+    tracker = SortTracker(
+        max_age=5,
+        min_hits=1,
+        iou_threshold=0.3
+    )
 
-frames = [
-    [detection([100, 100, 200, 300])],
+    # Frame 1: One bottle.
+    tracks = tracker.update([
+        make_detection([100, 100, 200, 300])
+    ])
 
-    # Two overlapping detections for one physical bottle
-    [
-        detection([102, 102, 202, 302]),
-        detection([105, 105, 205, 305])
-    ],
+    assert len(tracks) == 1
 
-    [detection([110, 100, 210, 300])]
-]
+    original_id = tracks[0].track_id
 
-for frame_number, detections in enumerate(frames, start=1):
+    # Frame 2: Two highly overlapping detections
+    # representing the same bottle.
+    detections = [
+        make_detection([102, 100, 202, 300]),
+        make_detection([105, 102, 205, 302])
+    ]
+
     tracks = tracker.update(detections)
 
-    print(f"\nFrame {frame_number}")
-    print("Detection count:", len(detections))
-    print("Active track count:", len(tracker.tracks))
+    print("Original ID:", original_id)
+    print("Active track IDs:", [t.track_id for t in tracks])
+    print("Total internal tracks:", len(tracker.tracks))
 
-    for track in tracks:
-        print(
-            f"Track ID: {track.track_id}, "
-            f"Box: {track.box}"
-        )
+    # This test documents the current SORT limitation:
+    # an unmatched duplicate detection creates another track.
+    assert len(tracker.tracks) == 2
+
+    assert original_id in [
+        track.track_id for track in tracker.tracks
+    ]
+
+    print("\nCurrent behavior confirmed: duplicate detection can create an extra track.")

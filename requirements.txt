@@ -1,13 +1,12 @@
-
-# Core computer vision
+# Core dependencies
 numpy>=2.0
 opencv-python>=4.10
 
 # Object detection
 ultralytics>=8.4
 
-# Object tracking
+# Object tracking and assignment
 scipy>=1.14
 
-# Utilities
-Pillow>=10.0
+# Development and testing
+pytest>=8.0

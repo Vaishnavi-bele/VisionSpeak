@@ -193,17 +193,34 @@ def calculate_iou(box_a, box_b):
 # STEP 5: HUNGARIAN ALGORITHM
 # ==========================================
 
+
 def match_detections(iou_matrix, threshold=0.3):
 
-    cost_matrix = 1 - iou_matrix
+    num_tracks, num_detections = iou_matrix.shape
 
+    # Handle empty inputs
+    if num_tracks == 0 or num_detections == 0:
+        return (
+            [],
+            list(range(num_tracks)),
+            list(range(num_detections))
+        )
+
+    # Create cost matrix
+    cost_matrix = 1.0 - iou_matrix
+
+    # Reject invalid matches before assignment
+    invalid_cost = 1e6
+
+    cost_matrix[iou_matrix < threshold] = invalid_cost
+
+    # Hungarian assignment
     rows, cols = linear_sum_assignment(cost_matrix)
 
     matches = []
 
-    unmatched_tracks = list(range(iou_matrix.shape[0]))
-
-    unmatched_detections = list(range(iou_matrix.shape[1]))
+    unmatched_tracks = set(range(num_tracks))
+    unmatched_detections = set(range(num_detections))
 
     for row, col in zip(rows, cols):
 
@@ -211,11 +228,15 @@ def match_detections(iou_matrix, threshold=0.3):
 
             matches.append((row, col))
 
-            unmatched_tracks.remove(row)
+            unmatched_tracks.discard(row)
+            unmatched_detections.discard(col)
 
-            unmatched_detections.remove(col)
+    return (
+        matches,
+        sorted(unmatched_tracks),
+        sorted(unmatched_detections)
+    )
 
-    return matches, unmatched_tracks, unmatched_detections
 
 
 # ==========================================

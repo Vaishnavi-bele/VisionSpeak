@@ -12,6 +12,7 @@ from voice_system.audio_manager import AudioManager
 from ai_intelligence.ai_assistant import AIAssistant
 from learning_play.quiz import Quiz
 
+
 class AppController:
 
     def __init__(self):
@@ -381,7 +382,13 @@ class AppController:
                 )
 
                 # ---------------------------------
-                # 10. SCENE DESCRIPTION
+                # 10. DETECTION COUNT
+                # ---------------------------------
+
+                f"Objects: {len(tracks)}"
+
+                # ---------------------------------
+                # 11. SCENE DESCRIPTION
                 # ---------------------------------
 
                 display_text = description
@@ -403,7 +410,7 @@ class AppController:
                 )
 
                 # ---------------------------------
-                # 11. DISPLAY FRAME
+                # 12. DISPLAY FRAME
                 # ---------------------------------
 
                 cv2.imshow(
@@ -412,7 +419,7 @@ class AppController:
                 )
 
                 # ---------------------------------
-                # 12. OPENCV KEYBOARD INPUT
+                # 13. OPENCV KEYBOARD INPUT
                 # ---------------------------------
 
                 key = cv2.waitKeyEx(1)
@@ -431,7 +438,7 @@ class AppController:
                         break
 
                 # ---------------------------------
-                # 13. TERMINAL KEYBOARD INPUT
+                # 14. TERMINAL KEYBOARD INPUT
                 # ---------------------------------
 
                 if msvcrt.kbhit():
@@ -447,7 +454,7 @@ class AppController:
                         break
 
                 # ---------------------------------
-                # 14. WINDOW CLOSURE
+                # 15. WINDOW CLOSURE
                 # ---------------------------------
 
                 if cv2.getWindowProperty(
