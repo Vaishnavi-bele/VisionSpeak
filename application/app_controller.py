@@ -18,13 +18,15 @@ class AppController:
     def __init__(self):
 
         self.status = "STOPPED"
-
         self.started_modules = []
 
         self.frame_count = 0
         self.fps = 0.0
-
         self.last_description = ""
+
+        # Remember announced object categories.
+        # This prevents repeated speech when SORT changes track IDs.
+        self.announced_classes = set()
 
         self.device = (
             "0" if torch.cuda.is_available()
@@ -97,9 +99,7 @@ class AppController:
         # -----------------------------------------
 
         self.audio = AudioManager()
-
         self.ai = AIAssistant()
-
         self.learning = Quiz()
 
         # -----------------------------------------
@@ -122,9 +122,7 @@ class AppController:
 
         try:
 
-            # -------------------------------------
-            # START CAMERA FIRST
-            # -------------------------------------
+            # CAMERA
 
             camera_start = time.perf_counter()
 
@@ -136,9 +134,7 @@ class AppController:
                 f"{time.perf_counter() - camera_start:.2f}s"
             )
 
-            # -------------------------------------
-            # START AUDIO
-            # -------------------------------------
+            # AUDIO
 
             audio_start = time.perf_counter()
 
@@ -150,9 +146,7 @@ class AppController:
                 f"{time.perf_counter() - audio_start:.2f}s"
             )
 
-            # -------------------------------------
-            # START AI ASSISTANT
-            # -------------------------------------
+            # AI ASSISTANT
 
             ai_start = time.perf_counter()
 
@@ -164,9 +158,7 @@ class AppController:
                 f"{time.perf_counter() - ai_start:.2f}s"
             )
 
-            # -------------------------------------
-            # START LEARNING MODULE
-            # -------------------------------------
+            # LEARNING MODULE
 
             learning_start = time.perf_counter()
 
@@ -208,6 +200,71 @@ class AppController:
             self.stop()
 
     # =============================================
+    # GET SHORT AUDIO EXPLANATION
+    # =============================================
+
+    def build_short_audio_explanation(self, object_name):
+
+        information = self.ai.knowledge.get_explanation(
+            object_name
+        )
+
+        if not information["found"]:
+
+            return information["short_description"]
+
+        return (
+            f"Hey! I see a {information['name']}. "
+            f"{information['short_description']}"
+        )
+
+    # =============================================
+    # ANNOUNCE NEW OBJECTS
+    # =============================================
+
+    def announce_new_objects(self, new_explanations):
+
+        for item in new_explanations:
+
+            object_name = item["class_name"].strip().lower()
+
+            print("\n" + "=" * 45)
+            print("VISION SPEAK - OBJECT DISCOVERED")
+            print("=" * 45)
+
+            print(f"Object: {item['class_name']}")
+
+            # Preserve the complete explanation for the UI.
+            print(
+                f"Full explanation: {item['response']}"
+            )
+
+            # Announce this object category only once.
+            if object_name in self.announced_classes:
+
+                print(
+                    f"[AUDIO] {object_name} already announced. "
+                    "Skipping repeated announcement."
+                )
+
+                continue
+
+            self.announced_classes.add(object_name)
+
+            short_response = self.build_short_audio_explanation(
+                item["class_name"]
+            )
+
+            print(f"Short audio: {short_response}")
+
+            self.audio.speak(
+                short_response,
+                style="discovery"
+            )
+
+            print("=" * 45)
+
+    # =============================================
     # MAIN VISION LOOP
     # =============================================
 
@@ -226,30 +283,22 @@ class AppController:
 
                 frame_start = time.perf_counter()
 
-                # ---------------------------------
-                # 1. CAPTURE FRAME
-                # ---------------------------------
+                # 1. CAMERA FRAME
 
                 frame = self.camera.read_frame()
 
                 if frame is None:
                     continue
 
-                # ---------------------------------
                 # 2. OBJECT DETECTION
-                # ---------------------------------
 
                 detections = self.detector.detect(frame)
 
-                # ---------------------------------
                 # 3. OBJECT TRACKING
-                # ---------------------------------
 
                 tracks = self.tracker.update(detections)
 
-                # ---------------------------------
                 # 4. SCENE INTERPRETATION
-                # ---------------------------------
 
                 scene = self.scene_interpreter.interpret(
                     tracks,
@@ -265,31 +314,17 @@ class AppController:
 
                     self.last_description = description
 
-                # ---------------------------------
-                # 5. AI OBJECT EXPLANATIONS
-                # ---------------------------------
+                # 5. AI EXPLANATIONS
 
                 new_explanations = (
                     self.ai.explain_new_objects(scene)
                 )
 
-                for item in new_explanations:
+                self.announce_new_objects(
+                    new_explanations
+                )
 
-                    print("\n" + "=" * 45)
-                    print("VISION SPEAK - NEW OBJECT")
-                    print("=" * 45)
-
-                    print(f"Object: {item['class_name']}")
-
-                    print(
-                        f"Explanation: {item['response']}"
-                    )
-
-                    print("=" * 45)
-
-                # ---------------------------------
                 # 6. DRAW TRACKING BOXES
-                # ---------------------------------
 
                 for track in tracks:
 
@@ -321,9 +356,7 @@ class AppController:
                         2
                     )
 
-                # ---------------------------------
                 # 7. FPS
-                # ---------------------------------
 
                 elapsed = (
                     time.perf_counter() - frame_start
@@ -347,9 +380,7 @@ class AppController:
                     2
                 )
 
-                # ---------------------------------
                 # 8. OBJECT COUNT
-                # ---------------------------------
 
                 cv2.putText(
                     frame,
@@ -361,9 +392,7 @@ class AppController:
                     2
                 )
 
-                # ---------------------------------
                 # 9. COMPUTE DEVICE
-                # ---------------------------------
 
                 device_label = (
                     "GPU: MX130"
@@ -381,15 +410,7 @@ class AppController:
                     2
                 )
 
-                # ---------------------------------
-                # 10. DETECTION COUNT
-                # ---------------------------------
-
-                f"Objects: {len(tracks)}"
-
-                # ---------------------------------
-                # 11. SCENE DESCRIPTION
-                # ---------------------------------
+                # 10. SCENE DESCRIPTION
 
                 display_text = description
 
@@ -409,18 +430,14 @@ class AppController:
                     2
                 )
 
-                # ---------------------------------
-                # 12. DISPLAY FRAME
-                # ---------------------------------
+                # 11. DISPLAY FRAME
 
                 cv2.imshow(
                     window_name,
                     frame
                 )
 
-                # ---------------------------------
-                # 13. OPENCV KEYBOARD INPUT
-                # ---------------------------------
+                # 12. OPENCV KEYBOARD INPUT
 
                 key = cv2.waitKeyEx(1)
 
@@ -437,9 +454,7 @@ class AppController:
                         print("\nExit command received.")
                         break
 
-                # ---------------------------------
-                # 14. TERMINAL KEYBOARD INPUT
-                # ---------------------------------
+                # 13. TERMINAL KEYBOARD INPUT
 
                 if msvcrt.kbhit():
 
@@ -453,9 +468,7 @@ class AppController:
 
                         break
 
-                # ---------------------------------
-                # 15. WINDOW CLOSURE
-                # ---------------------------------
+                # 14. WINDOW CLOSURE
 
                 if cv2.getWindowProperty(
                     window_name,

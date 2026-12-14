@@ -1,0 +1,175 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fffaf2">
+    <title>VisionSpeak â€” Discover the World</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <header class="topbar">
+            <a class="brand" href="#">
+                <span class="brand-icon">âœ¦</span>
+                <span>VisionSpeak</span>
+            </a>
+
+            <div class="header-message">
+                <span class="status-dot"></span>
+                A little curiosity goes a long way
+            </div>
+        </header>
+
+
+        <!-- Welcome Screen -->
+        <section class="welcome-screen" id="welcomeScreen">
+
+            <div class="welcome-content">
+
+                <div class="welcome-logo">âœ¦</div>
+
+                <div class="eyebrow">SEE Â· DISCOVER Â· LEARN</div>
+
+                <h1>Hello, <span>Explorer!</span> ðŸ‘‹</h1>
+
+                <h2>Ready for an adventure?</h2>
+
+                <p>
+                    I'm VisionSpeak! I'll help you discover the amazing
+                    things around you. Let's look, learn and have fun together!
+                </p>
+
+                <div class="welcome-illustration">ðŸŒ âœ¨ ðŸ”</div>
+
+                <button class="welcome-button" id="welcomeStartBtn">
+                    Let's Explore! <span>â†’</span>
+                </button>
+
+                <p class="welcome-footer">
+                    A world full of discoveries is waiting for you.
+                </p>
+
+            </div>
+
+        </section>
+
+        <main class="main-content hidden" id="mainContent">
+
+
+            <section class="welcome-section">
+                <div class="eyebrow">SEE Â· DISCOVER Â· LEARN</div>
+                <h1>What can you <span>discover</span> today?</h1>
+                <p>
+                    Point your camera at something around you.
+                    Let's explore the world together!
+                </p>
+            </section>
+
+            <section class="workspace">
+
+                <!-- Camera section -->
+                <div class="camera-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Explore with your camera</h2>
+                            <p>Look around and discover something new.</p>
+                        </div>
+
+                        <div class="live-indicator" id="liveIndicator">
+                            <span></span>
+                            <span id="cameraStatus">Camera off</span>
+                        </div>
+                    </div>
+
+                    <div class="camera-container" id="cameraContainer">
+
+                        <video id="cameraVideo"
+                               autoplay
+                               playsinline
+                               muted></video>
+
+                        <canvas id="detectionCanvas"></canvas>
+
+                        <div class="camera-placeholder" id="cameraPlaceholder">
+                            <div class="camera-illustration">ðŸ“·</div>
+                            <h3>Your discovery adventure starts here!</h3>
+                            <p>Turn on your camera to explore the world.</p>
+                        </div>
+
+                        <div class="camera-overlay">
+                            <span class="camera-tag">VISION SPEAK AI</span>
+                            <span class="detection-count" id="detectionCount">
+                                0 objects found
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="camera-controls">
+                        <button class="primary-button" id="startCameraBtn">
+                            <span>â–¶</span> Start exploring
+                        </button>
+
+                        <button class="secondary-button"
+                                id="stopCameraBtn"
+                                disabled>
+                            Stop camera
+                        </button>
+                    </div>
+
+                    <p class="camera-note">
+                        Your camera is used to identify objects around you.
+                    </p>
+
+                </div>
+
+                <!-- Discovery panel -->
+                <aside class="discovery-section">
+
+                    <div class="discovery-heading">
+                        <div>
+                            <div class="eyebrow">YOUR LITTLE LIBRARY</div>
+                            <h2>Discoveries</h2>
+                        </div>
+
+                        <span class="history-count" id="historyCount">0</span>
+                    </div>
+
+                    <div class="discovery-content" id="discoveryContent">
+                        <div class="empty-state">
+                            <div class="empty-illustration">ðŸ”Ž</div>
+                            <h3>Nothing discovered yet</h3>
+                            <p>
+                                Your discoveries will appear here.
+                                Start exploring to learn something exciting!
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="history-section">
+                        <h3>Discovery history</h3>
+                        <div id="discoveryHistory" class="history-list">
+                            <p class="history-empty">Your journey starts here.</p>
+                        </div>
+                    </div>
+
+                </aside>
+
+            </section>
+
+            <footer class="footer">
+                <span>Made for curious minds âœ¨</span>
+                <span>VisionSpeak AI</span>
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

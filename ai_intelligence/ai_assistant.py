@@ -1,7 +1,11 @@
+
+import re
 from collections import Counter
 
 from ai_intelligence.knowledge_base import KnowledgeBase
 from ai_intelligence.event_manager import ObjectEventManager
+
+
 class AIAssistant:
 
     def __init__(self):
@@ -42,6 +46,84 @@ class AIAssistant:
 
         return self.knowledge.get_explanation(
             object_name
+        )
+
+    # -----------------------------------------
+    # BUILD COMPLETE OBJECT EXPLANATION
+    # -----------------------------------------
+
+    def build_object_explanation(self, information):
+
+        if not information["found"]:
+
+            return information["description"]
+
+        return (
+            f"{information['name']} belongs to the "
+            f"{information['category']} category. "
+            f"{information['description']} "
+            f"{information['purpose']} "
+            f"{information['fun_fact']}"
+        )
+
+    # -----------------------------------------
+    # ANSWER CHILDREN'S QUESTIONS
+    # -----------------------------------------
+
+    def answer_question(self, question):
+
+        if self.status != "RUNNING":
+
+            raise RuntimeError(
+                "AI Assistant is not running."
+            )
+
+        if not isinstance(question, str) or not question.strip():
+
+            return "Please ask me something!"
+
+        question = question.lower().strip()
+
+        supported_objects = sorted(
+            self.knowledge.get_supported_objects(),
+            key=len,
+            reverse=True
+        )
+
+        matched_object = None
+
+        for object_name in supported_objects:
+
+            pattern = (
+                r"\b"
+                + re.escape(object_name)
+                + r"\b"
+            )
+
+            if re.search(pattern, question):
+
+                matched_object = object_name
+                break
+
+        if matched_object is None:
+
+            return (
+                "That's an interesting question! "
+                "I don't know the answer yet. "
+                "Let's explore something else together!"
+            )
+
+        information = self.explain_object(
+            matched_object
+        )
+
+        if not information["found"]:
+
+            return information["description"]
+
+        return (
+            f"Great question! "
+            f"{self.build_object_explanation(information)}"
         )
 
     # -----------------------------------------
@@ -167,6 +249,8 @@ class AIAssistant:
                 f"{item['name']} is in the "
                 f"{item['position']} area. "
                 f"{item['description']} "
+                f"{item['purpose']} "
+                f"{item['fun_fact']} "
             )
 
         return {
@@ -211,7 +295,7 @@ class AIAssistant:
                 response = (
                     f"Hey! I found a {information['name']} "
                     f"in the {position} area! "
-                    f"{information['description']}"
+                    f"{self.build_object_explanation(information)}"
                 )
 
             else:
